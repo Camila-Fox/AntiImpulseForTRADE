@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Anti Impulse for TRADE</title>
+<style>
+  :root {
+    --accent-r: 46;
+    --accent-g: 229;
+    --accent-b: 157;
+    --accent: rgb(var(--accent-r), var(--accent-g), var(--accent-b));
+    --on-accent: #0B111E;
+    --danger: #F25C69;
+    --on-danger: #0B111E;
+
+    /* Dark theme (exact Figma palette) */
+    --bg: #0B111E;
+    --nav-bg: #121A2B;
+    --card: #121A2A;
+    --card-elev: #19243B;
+    --input-bg: #1E2A45;
+    --btn-bg: #1D2944;
+    --btn-active: #273759;
+    --border: #050912;
+    --border-soft: #1E2B45;
+    --frame-border: #4B5568;
+    --text: #EAEFF7;
+    --text-muted: #9AA7BE;
+    --placeholder: #7D8CA8;
+    --track-bg: #DCE4F0;
+    --heat-empty: #0B101C;
+    --heat-low: #39465E;
+    --heat-mid: #8E9CB5;
+    --heat-high: #E5ECF6;
+    --switch-off: #273552;
+    --avatar-bg: #1B2740;
+  }
+
+  body.light {
+    --bg: #F3F6FB;
+    --nav-bg: #FFFFFF;
+    --card: #FFFFFF;
+    --card-elev: #E8EEF8;
+    --input-bg: #DFE7F4;
+    --btn-bg: #D8E2F2;
+    --btn-active: #C6D4EC;
+    --border: #CBD5E1;
+    --border-soft: #CFD9E8;
+    --frame-border: #94A3B8;
+    --text: #0F172A;
+    --text-muted: #475569;
+    --placeholder: #64748B;
+    --track-bg: #CBD5E1;
+    --heat-empty: #DCE4F2;
+    --heat-low: #A8B8D0;
+    --heat-mid: #64748B;
+    --heat-high: #1E293B;
+    --switch-off: #CBD5E1;
+    --avatar-bg: #DCE4F2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  input, textarea { user-select: text; }
+
+  .hidden { display: none !important; }
+
+  /* Fullscreen containers */
+  .screen-wrap {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* ---------- ONBOARDING ---------- */
+  #onboarding {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 22px 26px;
+  }
+  .ob-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ob-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .ob-skip {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 8px;
+  }
+  .ob-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 8px;
+  }
+  .ob-icon-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: var(--card-elev);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    color: var(--accent);
+  }
+  .ob-icon-ring svg { width: 52px; height: 52px; }
+  .ob-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .ob-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 310px;
+  }
+  .ob-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .ob-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--btn-bg);
+    transition: all 0.2s;
+  }
+  .ob-dot.active {
+    width: 24px;
+    background: var(--accent);
+  }
+  .ob-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* ---------- AUTH / WELCOME ---------- */
+  #auth-screen {
+    flex: 1;
+    overflow-y: auto;
+    padding: 46px 20px 28px;
+  }
+  .auth-title {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .auth-sub {
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    max-width: 280px;
+    margin: 0 auto 56px;
+  }
+  .auth-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 5px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: rgba(0, 0, 0, 0.16);
+    margin-bottom: 20px;
+  }
+  body.light .auth-seg { background: rgba(15, 23, 42, 0.04); }
+  .seg-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 9px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 14px 0 8px;
+  }
+  .input-box {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .input-box::placeholder { color: var(--placeholder); }
+  .input-box:focus { border-color: var(--accent); }
+
+  .forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+    margin-bottom: 18px;
+  }
+  .mini-pill-btn {
+    background: var(--btn-bg);
+    color: var(--text);
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.08s;
+  }
+  .btn:active { transform: scale(0.99); opacity: 0.9; }
+  .btn-accent {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-sm {
+    padding: 9px 12px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .auth-main-btn-wrap {
+    margin: 22px auto 0;
+    width: 86%;
+  }
+  .auth-reset-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .auth-reset-msg {
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+    max-width: 280px;
+    margin: 0 auto 48px;
+  }
+  .two-col-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  /* ---------- MAIN APP SHELL ---------- */
+  #main-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .page-title {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    height: 72px;
+    background: var(--nav-bg);
+    border-top: 1px solid var(--border-soft);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+  }
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .nav-item svg { width: 25px; height: 25px; }
+  .nav-item.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ---------- PLAN SCREEN ---------- */
+  .plan-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-soft);
+  }
+  .plan-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .unit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .unit-row .input-box { flex: 1; }
+  .unit-label {
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 48px;
+    text-align: center;
+  }
+
+  .collapse-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .chev {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+  .expanded > .chev,
+  .expanded .chev-target { transform: rotate(90deg); }
+
+  .advanced-body {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .push-bottom {
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  /* ---------- PASSPORT SCREEN ---------- */
+  .seg-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .seg-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .section-h {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .section-h.center { text-align: center; font-size: 16px; }
+
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 6px 0 18px;
+    position: relative;
+  }
+  .score-center {
+    position: absolute;
+    text-align: center;
+  }
+  .score-val { font-size: 32px; font-weight: 700; line-height: 1; }
+  .score-max { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  .chart-card {
+    background: var(--card-elev);
+    border-radius: 10px;
+    padding: 14px 12px 10px;
+    margin-bottom: 16px;
+  }
+  .bar-chart {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    align-items: end;
+    gap: 8px;
+    height: 112px;
+    padding-top: 8px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .bar-fill {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 4px 4px 2px 2px;
+    transition: height 0.3s;
+  }
+  .bar-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .mistake-card {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .mistake-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .mistake-track {
+    height: 7px;
+    border-radius: 99px;
+    background: var(--track-bg);
+    overflow: hidden;
+  }
+  .mistake-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+  }
+
+  /* Heat map */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(22, 1fr);
+    gap: 3px;
+    margin-bottom: 8px;
+  }
+  .hm-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--heat-empty);
+  }
+  .hm-cell.l1 { background: var(--heat-low); }
+  .hm-cell.l2 { background: var(--heat-mid); }
+  .hm-cell.l3 { background: var(--heat-high); }
+  .hm-months {
+    display: flex;
+    justify-content: space-around;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Logs */
+  .log-card {
+    background: var(--card-elev);
+    border-radius: 10px;
+    padding: 14px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .log-amount {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .log-meta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .log-badge {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .log-badge.ok {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .log-badge.bad {
+    background: var(--danger);
+    color: var(--on-danger);
+  }
+
+  /* ---------- CHECK SCREEN ---------- */
+  .framed-box {
+    border: 4px solid var(--frame-border);
+    border-radius: 10px;
+    padding: 3px;
+    background: var(--bg);
+    margin-bottom: 14px;
+  }
+  .framed-box .input-box {
+    border: none;
+    border-radius: 5px;
+    background: var(--input-bg);
+  }
+  .dir-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .dir-btn {
+    border: none;
+    border-radius: 5px;
+    padding: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--input-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .dir-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .check-field {
+    margin-bottom: 14px;
+  }
+  .check-field-label {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .check-field-box {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  /* Integrated browser mock */
+  .browser-shell {
+    background: var(--card-elev);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .browser-url {
+    background: var(--bg);
+    border-radius: 99px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--border-soft);
+  }
+  .browser-sites {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .site-chip {
+    border: 1px solid var(--border-soft);
+    background: var(--card);
+    color: var(--text-muted);
+    border-radius: 99px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .site-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .broker-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid var(--border-soft);
+  }
+  .broker-pair-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .broker-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  /* Check Warning / Approved result screens */
+  .result-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 10px;
+  }
+  .result-icon {
+    width: 92px;
+    height: 92px;
+    margin: 6px 0 18px;
+  }
+  .result-icon.bad { color: var(--danger); }
+  .result-icon.ok { color: var(--accent); }
+  .result-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .rules-box {
+    width: 100%;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px;
+    background: rgba(0,0,0,0.14);
+  }
+  body.light .rules-box { background: var(--card); }
+  .rules-box-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .rule-row {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 9px 11px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .rule-row:last-child { margin-bottom: 0; }
+  .result-actions {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ---------- SETTINGS SCREEN ---------- */
+  .settings-group {
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: rgba(0,0,0,0.12);
+  }
+  body.light .settings-group { background: var(--card); }
+
+  .settings-hdr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .settings-hdr + .settings-body { margin-top: 12px; }
+  .settings-sub-sep { margin-top: 14px; }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .theme-tile {
+    background: var(--card-elev);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 14px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .theme-tile.active { border-color: var(--accent); }
+  .theme-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+  }
+  .tc-light { background: #E2E8F0; border: 1px solid #94A3B8; }
+  .tc-dark { background: #4B5563; }
+  .tc-sys { background: linear-gradient(135deg, #E2E8F0 50%, #4B5563 50%); }
+
+  /* RGB Picker */
+  .rgb-card {
+    background: var(--card-elev);
+    border-radius: 8px;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 106px 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .rgb-preview {
+    height: 68px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(0,0,0,0.45)), var(--accent);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--on-accent);
+  }
+  .rgb-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rgb-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .rgb-row span { width: 12px; }
+  .rgb-range {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 10px;
+    border-radius: 99px;
+    outline: none;
+  }
+  .rgb-range.r { background: linear-gradient(90deg, #000, #ff3b3b); }
+  .rgb-range.g { background: linear-gradient(90deg, #000, #2ee59d); }
+  .rgb-range.b { background: linear-gradient(90deg, #000, #3b82f6); }
+  .rgb-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid #1E293B;
+    cursor: pointer;
+  }
+
+  /* Switches */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .switch-pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    border-radius: 99px;
+    background: var(--switch-off);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .switch.on { background: var(--btn-bg); border: 1px solid var(--border-soft); }
+  .switch.on::after {
+    transform: translateX(21px);
+    background: var(--accent);
+  }
+
+  .data-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 10px 0 6px;
+  }
+  .btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Profile section */
+  .profile-top {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .avatar-circle {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: var(--avatar-bg);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+  }
+  .avatar-circle svg { width: 34px; height: 34px; }
+  .nested-box {
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: var(--card);
+  }
+  .nested-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .sub-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .small-lbl {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 8px 0 5px;
+  }
+
+  /* ---------- MODAL & TOAST ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(4, 8, 16, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 350px;
+    background: var(--nav-bg);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .modal-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-body {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+  .modal-textarea {
+    width: 100%;
+    height: 130px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px;
+    font-family: monospace;
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 86px;
+    transform: translateX(-50%);
+    background: var(--card-elev);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 9px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 400;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== FIRST-LAUNCH ONBOARDING ==================== -->
+<div id="onboarding" class="hidden">
+  <div class="ob-top">
+    <span class="ob-badge">Anti Impulse for TRADE</span>
+    <button class="ob-skip" onclick="finishOnboarding()">Skip</button>
+  </div>
+  <div class="ob-body">
+    <div class="ob-icon-ring" id="ob-icon"></div>
+    <h1 class="ob-title" id="ob-title"></h1>
+    <p class="ob-desc" id="ob-desc"></p>
+  </div>
+  <div class="ob-dots" id="ob-dots"></div>
+  <div class="ob-actions">
+    <button class="btn" id="ob-back" onclick="stepOnboarding(-1)">Back</button>
+    <button class="btn btn-accent" id="ob-next" onclick="stepOnboarding(1)">Next</button>
+  </div>
+</div>
+
+<!-- ==================== WELCOME / AUTH SCREENS ==================== -->
+<div id="auth-wrap" class="screen-wrap hidden">
+  <div id="auth-screen">
+    <h1 class="auth-title">Welcome</h1>
+    <p class="auth-sub">Before you can get started, please create an account or sign in.</p>
+
+    <div class="auth-seg">
+      <button class="seg-btn active" id="auth-tab-login" onclick="setAuthView('login')">Log in</button>
+      <button class="seg-btn" id="auth-tab-signup" onclick="setAuthView('signup')">Sign up</button>
+    </div>
+
+    <!-- Welcome-log-in -->
+    <div id="auth-login">
+      <label class="field-label">Email Address</label>
+      <input class="input-box" id="login-email" type="email" placeholder="Email" />
+      <label class="field-label">Password</label>
+      <input class="input-box" id="login-pass" type="password" placeholder="Password" />
+      <div class="forgot-row">
+        <button class="mini-pill-btn" onclick="setAuthView('reset')">Forgot Password?</button>
+      </div>
+      <div class="auth-main-btn-wrap">
+        <button class="btn" onclick="doLogin()">Log in</button>
+      </div>
+    </div>
+
+    <!-- Welcome-sign-up -->
+    <div id="auth-signup" class="hidden">
+      <label class="field-label">Email Address</label>
+      <input class="input-box" id="signup-email" type="email" placeholder="Email" />
+      <label class="field-label">Password</label>
+      <input class="input-box" id="signup-pass" type="password" placeholder="Password" />
+      <label class="field-label">Confirm Password</label>
+      <input class="input-box" id="signup-confirm" type="password" placeholder="Password" />
+      <div class="auth-main-btn-wrap">
+        <button class="btn" onclick="doSignup()">Sign up</button>
+      </div>
+    </div>
+
+    <!-- Welcome-reset-password -->
+    <div id="auth-reset" class="hidden">
+      <div class="auth-reset-title">Reset Password</div>
+      <label class="field-label">Email Address</label>
+      <input class="input-box" id="reset-email" type="email" placeholder="Email" />
+      <div class="two-col-btns">
+        <button class="btn" onclick="setAuthView('login')">Cancel</button>
+        <button class="btn" onclick="setAuthView('reset-wait')">Reset Password</button>
+      </div>
+    </div>
+
+    <!-- Welcome-reset-password-wait -->
+    <div id="auth-reset-wait" class="hidden">
+      <div class="auth-reset-title">Reset Password</div>
+      <p class="auth-reset-msg">A confirmation link was sent to your email. If you don't see it, try again.</p>
+      <div class="auth-main-btn-wrap">
+        <button class="btn" onclick="setAuthView('login')">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APPLICATION ==================== -->
+<div id="app-wrap" class="screen-wrap hidden">
+  <div id="main-shell">
+
+    <!-- 1. PLAN TAB -->
+    <section id="tab-plan" class="tab-content">
+      <h1 class="page-title">Trading Plan</h1>
+
+      <div class="plan-card">
+        <div class="plan-card-title">Max risk per trade</div>
+        <div class="unit-row">
+          <input class="input-box" id="plan-max-risk" type="number" step="0.1" value="100.0" />
+          <span class="unit-label">USD</span>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-card-title">Max trades per day</div>
+        <div class="unit-row">
+          <input class="input-box" id="plan-max-trades" type="number" step="1" value="20" />
+          <span class="unit-label">Trades</span>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-card-title">Max daily loss</div>
+        <div class="unit-row">
+          <input class="input-box" id="plan-max-loss" type="number" step="0.1" value="100.0" />
+          <span class="unit-label">USD</span>
+        </div>
+      </div>
+
+      <div class="collapse-bar" id="adv-toggle" onclick="toggleAdvanced()">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <span>Advanced</span>
+      </div>
+
+      <div id="adv-body" class="advanced-body hidden">
+        <div class="plan-card">
+          <div class="plan-card-title">Min Risk / Reward ratio</div>
+          <div class="unit-row">
+            <input class="input-box" id="plan-min-rr" type="number" step="0.1" value="1.5" />
+            <span class="unit-label">R:R</span>
+          </div>
+        </div>
+        <div class="plan-card">
+          <div class="plan-card-title">Max position size</div>
+          <div class="unit-row">
+            <input class="input-box" id="plan-max-pos" type="number" step="10" value="1000.0" />
+            <span class="unit-label">USD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="push-bottom">
+        <button class="btn" onclick="savePlan()">Save changes</button>
+      </div>
+    </section>
+
+    <!-- 2. PASSPORT TAB -->
+    <section id="tab-passport" class="tab-content hidden">
+      <h1 class="page-title">Trade Passport</h1>
+
+      <div class="seg-3">
+        <button class="seg-btn active" id="pp-btn-overview" onclick="setPassportSub('overview')">Overview</button>
+        <button class="seg-btn" id="pp-btn-stats" onclick="setPassportSub('stats')">Statistics</button>
+        <button class="seg-btn" id="pp-btn-logs" onclick="setPassportSub('logs')">Logs</button>
+      </div>
+
+      <!-- Passport / Overview -->
+      <div id="pp-overview">
+        <div class="section-h center">Trade Discipline Score</div>
+        <div class="score-ring-wrap">
+          <svg width="168" height="168" viewBox="0 0 168 168">
+            <circle cx="84" cy="84" r="70" fill="none" stroke="var(--card-elev)" stroke-width="11" />
+            <circle id="score-arc" cx="84" cy="84" r="70" fill="none" stroke="var(--accent)" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="439.82" stroke-dashoffset="0"
+                    transform="rotate(-90 84 84)" />
+          </svg>
+          <div class="score-center">
+            <div class="score-val" id="score-num">100</div>
+            <div class="score-max">/ 100</div>
+          </div>
+        </div>
+
+        <div class="section-h">Trade Discipline Score trend</div>
+        <div class="chart-card">
+          <div class="bar-chart" id="overview-bars"></div>
+        </div>
+
+        <div class="section-h">Common mistakes</div>
+        <div id="mistakes-list"></div>
+      </div>
+
+      <!-- Passport / Statistics -->
+      <div id="pp-stats" class="hidden">
+        <div class="section-h">Discipline score this week</div>
+        <div class="chart-card">
+          <div class="bar-chart" id="stats-bars"></div>
+        </div>
+
+        <div class="section-h">Discipline score this month</div>
+        <div class="chart-card">
+          <svg id="month-line-svg" viewBox="0 0 320 120" width="100%" height="120"></svg>
+        </div>
+
+        <div class="section-h">Discipline check heat map</div>
+        <div class="chart-card">
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+          <div class="hm-months"><span>September</span><span>October</span></div>
+        </div>
+      </div>
+
+      <!-- Passport / Logs -->
+      <div id="pp-logs" class="hidden"></div>
+    </section>
+
+    <!-- 3. CHECK TAB -->
+    <section id="tab-check" class="tab-content hidden">
+      <h1 class="page-title">Check</h1>
+
+      <div class="seg-2" id="check-sub-tabs">
+        <button class="seg-btn active" id="chk-btn-manual" onclick="setCheckSub('manual')">Manual</button>
+        <button class="seg-btn" id="chk-btn-integrated" onclick="setCheckSub('integrated')">Integrated</button>
+      </div>
+
+      <!-- Check / Manual -->
+      <div id="chk-manual" style="display:flex;flex-direction:column;flex:1;">
+        <div class="check-field-label">Trading pair</div>
+        <div class="framed-box">
+          <input class="input-box" id="chk-pair" type="text" value="BTCUSDT" />
+        </div>
+
+        <div class="check-field-label">Direction</div>
+        <div class="framed-box">
+          <div class="dir-toggle">
+            <button class="dir-btn active" id="dir-long" onclick="setDirection('Long')">Long</button>
+            <button class="dir-btn" id="dir-short" onclick="setDirection('Short')">Short</button>
+          </div>
+        </div>
+
+        <div class="check-field">
+          <div class="check-field-label">Entry price</div>
+          <div class="check-field-box unit-row">
+            <input class="input-box" id="chk-entry" type="number" step="0.1" value="100.0" />
+            <span class="unit-label">USD</span>
+          </div>
+        </div>
+
+        <div class="check-field">
+          <div class="check-field-label">Stop-loss</div>
+          <div class="check-field-box unit-row">
+            <input class="input-box" id="chk-sl" type="number" step="0.1" value="100.0" />
+            <span class="unit-label">USD</span>
+          </div>
+        </div>
+
+        <div class="check-field">
+          <div class="check-field-label">Take-profit</div>
+          <div class="check-field-box unit-row">
+            <input class="input-box" id="chk-tp" type="number" step="0.1" value="100.0" />
+            <span class="unit-label">USD</span>
+          </div>
+        </div>
+
+        <div class="check-field">
+          <div class="check-field-label">Position size</div>
+          <div class="check-field-box unit-row">
+            <input class="input-box" id="chk-size" type="number" step="0.1" value="100.0" />
+            <span class="unit-label">USD</span>
+          </div>
+        </div>
+
+        <div class="push-bottom">
+          <button class="btn" onclick="runManualCheck()">Check Trade</button>
+        </div>
+      </div>
+
+      <!-- Check / Integrated (Dummy Interactive Exchange) -->
+      <div id="chk-integrated" class="hidden" style="display:flex;flex-direction:column;flex:1;">
+        <div class="browser-shell">
+          <div class="browser-url">
+            <span id="browser-url-text">exchange.broker.com</span>
+            <span style="font-size:11px;color:var(--accent);font-weight:700;">GUARD ON</span>
+          </div>
+          <div class="browser-sites">
+            <button class="site-chip active" onclick="switchSite(this,'exchange.broker.com','BTC/USDT','96,420.5')">exchange.broker.com</button>
+            <button class="site-chip" onclick="switchSite(this,'binance.com/futures','ETH/USDT','3,412.8')">binance.com</button>
+            <button class="site-chip" onclick="switchSite(this,'bybit.com/trade','SOL/USDT','218.4')">bybit.com</button>
+          </div>
+
+          <div class="broker-card">
+            <div class="broker-pair-row">
+              <strong id="broker-pair" style="font-size:17px;">BTC/USDT</strong>
+              <strong id="broker-price" style="font-size:17px;color:var(--accent);">96,420.5</strong>
+            </div>
+            <svg viewBox="0 0 300 76" width="100%" height="76">
+              <polyline fill="none" stroke="var(--accent)" stroke-width="2"
+                points="4,62 28,54 52,58 76,42 100,46 126,34 152,38 178,24 204,30 232,18 260,22 296,10" />
+            </svg>
+          </div>
+
+          <div class="broker-card">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Quick Order Ticket</div>
+            <div class="dir-toggle" style="margin-bottom:8px;">
+              <button class="dir-btn active" id="web-long" onclick="setWebDir('Long')">Buy / Long</button>
+              <button class="dir-btn" id="web-short" onclick="setWebDir('Short')">Sell / Short</button>
+            </div>
+            <div class="broker-grid">
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Risk / Size (USD)</div>
+                <input class="input-box" id="web-risk" type="number" value="124" />
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Stop-loss (%)</div>
+                <input class="input-box" id="web-sl" type="number" value="2.5" />
+              </div>
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="interceptWebTrade()">Place Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Check / Warning (Plan Violation) -->
+      <div id="chk-warning" class="result-wrap hidden">
+        <div class="result-icon bad" id="icon-violation"></div>
+        <h2 class="result-title">Plan Violation</h2>
+        <div class="rules-box">
+          <div class="rules-box-title">You violated the following rules:</div>
+          <div id="violated-rules-list"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn" onclick="cancelTrade()">Cancel the trade</button>
+          <button class="btn" onclick="goChangePlan()">Change the plan</button>
+          <button class="btn" onclick="commitTrade(false)">Continue despite the warning</button>
+        </div>
+      </div>
+
+      <!-- Check / Approved (Plan Followed) -->
+      <div id="chk-approved" class="result-wrap hidden">
+        <div class="result-icon ok" id="icon-approved"></div>
+        <h2 class="result-title">Plan Followed</h2>
+        <div class="rules-box">
+          <div class="rules-box-title">All trading plan rules passed:</div>
+          <div id="approved-rules-list"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-accent" onclick="commitTrade(true)">Proceed with trade</button>
+          <button class="btn" onclick="cancelTrade()">Back to Check</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SETTINGS TAB -->
+    <section id="tab-settings" class="tab-content hidden">
+      <h1 class="page-title">Settings</h1>
+
+      <!-- Theme & Accent Color -->
+      <div class="settings-group">
+        <div class="settings-hdr expanded" onclick="toggleSection(this,'set-theme-body')">
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Theme</span>
+        </div>
+        <div class="settings-body" id="set-theme-body">
+          <div class="theme-grid">
+            <div class="theme-tile" id="th-light" onclick="setThemeMode('light')">
+              <div class="theme-circle tc-light"></div><span>Light</span>
+            </div>
+            <div class="theme-tile active" id="th-dark" onclick="setThemeMode('dark')">
+              <div class="theme-circle tc-dark"></div><span>Dark</span>
+            </div>
+            <div class="theme-tile" id="th-system" onclick="setThemeMode('system')">
+              <div class="theme-circle tc-sys"></div><span>System</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-hdr expanded settings-sub-sep" onclick="toggleSection(this,'set-accent-body')">
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Accent color</span>
+        </div>
+        <div class="settings-body" id="set-accent-body">
+          <div class="rgb-card">
+            <div class="rgb-preview" id="rgb-hex">#2EE59D</div>
+            <div class="rgb-sliders">
+              <div class="rgb-row"><span>R</span><input class="rgb-range r" id="sl-r" type="range" min="0" max="255" value="46" oninput="onRgbInput()" /></div>
+              <div class="rgb-row"><span>G</span><input class="rgb-range g" id="sl-g" type="range" min="0" max="255" value="229" oninput="onRgbInput()" /></div>
+              <div class="rgb-row"><span>B</span><input class="rgb-range b" id="sl-b" type="range" min="0" max="255" value="157" oninput="onRgbInput()" /></div>
+            </div>
+          </div>
+          <div class="switch-row">
+            <div class="switch" id="sw-monet" onclick="toggleMonet()"></div>
+            <span>Use Monet engine</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="settings-group">
+        <div class="settings-hdr expanded" onclick="toggleSection(this,'set-sec-body')">
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Security</span>
+        </div>
+        <div class="settings-body" id="set-sec-body">
+          <div class="switch-pair">
+            <div class="switch-row">
+              <div class="switch on" id="sw-pin" onclick="toggleSwitch(this,'PIN lock')"></div>
+              <span>Lock app with PIN</span>
+            </div>
+            <div class="switch-row">
+              <div class="switch on" id="sw-bio" onclick="toggleSwitch(this,'Fingerprint')"></div>
+              <span>Use fingerprint</span>
+            </div>
+          </div>
+          <button class="btn btn-sm" onclick="showToast('PIN reset dialog opened (demo)')">Reset PIN</button>
+        </div>
+      </div>
+
+      <!-- Data -->
+      <div class="settings-group">
+        <div class="settings-hdr expanded" onclick="toggleSection(this,'set-data-body')">
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Data</span>
+        </div>
+        <div class="settings-body" id="set-data-body">
+          <div class="btn-row-2">
+            <button class="btn btn-sm" onclick="openExportModal()">Export JSON</button>
+            <button class="btn btn-sm" onclick="openImportModal()">Import JSON</button>
+          </div>
+          <div class="data-sub">Integrated browser</div>
+          <div class="btn-row-2">
+            <button class="btn btn-sm" onclick="showToast('Browser cache cleared')">Clear browser cache</button>
+            <button class="btn btn-sm" onclick="showToast('Browser cookies cleared')">Clear browser cookies</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile and subscription -->
+      <div class="settings-group">
+        <div class="settings-hdr expanded" onclick="toggleSection(this,'set-prof-body')">
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Profile and subscription</span>
+        </div>
+        <div class="settings-body" id="set-prof-body">
+          <div class="profile-top">
+            <div class="avatar-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <label class="small-lbl" style="margin-top:0;">First Name</label>
+              <input class="input-box" id="prof-first" value="Oleksandr" />
+              <label class="small-lbl">Last Name</label>
+              <input class="input-box" id="prof-last" value="Pshenychnyi" />
+            </div>
+          </div>
+
+          <div class="nested-box">
+            <div class="nested-title">Subscription</div>
+            <div class="sub-meta">
+              Status: <strong id="sub-status">activated</strong><br />
+              Next payment in: <span id="sub-days">14 days</span>
+            </div>
+            <button class="btn btn-sm" id="sub-btn" onclick="toggleSubscription()">Cancel subscription</button>
+          </div>
+
+          <div class="nested-box">
+            <div class="nested-title">Password change</div>
+            <label class="small-lbl">Old password</label>
+            <input class="input-box" type="password" placeholder="Password" />
+            <label class="small-lbl">New password</label>
+            <input class="input-box" type="password" placeholder="Password" />
+            <label class="small-lbl">Confirm new password</label>
+            <input class="input-box" type="password" placeholder="Password" />
+          </div>
+
+          <div class="nested-box">
+            <div class="nested-title">Email change</div>
+            <label class="small-lbl">Password</label>
+            <input class="input-box" type="password" placeholder="Password" />
+            <label class="small-lbl">Email</label>
+            <input class="input-box" id="prof-email" type="email" placeholder="Email" />
+          </div>
+
+          <button class="btn btn-sm" onclick="saveProfile()">Save changes</button>
+        </div>
+      </div>
+
+      <!-- Log out / Delete account -->
+      <div class="settings-group" style="display:flex;flex-direction:column;gap:8px;margin-bottom:6px;">
+        <button class="btn btn-sm" onclick="doLogout()">Log out</button>
+        <button class="btn btn-sm" onclick="confirmDeleteAccount()">Delete account</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-plan" onclick="setTab('plan')">
+      <span id="ico-plan"></span><span>Plan</span>
+    </button>
+    <button class="nav-item" id="nav-passport" onclick="setTab('passport')">
+      <span id="ico-passport"></span><span>Passport</span>
+    </button>
+    <button class="nav-item" id="nav-check" onclick="setTab('check')">
+      <span id="ico-check"></span><span>Check</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="setTab('settings')">
+      <span id="ico-settings"></span><span>Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== POPUP MODAL ==================== -->
+<div id="modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div id="modal-extra"></div>
+    <div class="btn-row-2" id="modal-actions"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ================= INLINE SVG ICONS (matches your Figma SVGs) ================= */
+const ICONS = {
+  plan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  passport: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M9 16v-5"/><path d="M13 16V8"/><path d="M17 16v-3"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  okCircle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><polyline points="20 33 28 41 44 24"/></svg>`,
+  xCircle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><line x1="22" y1="22" x2="42" y2="42"/><line x1="42" y1="22" x2="22" y2="42"/></svg>`
+};
+
+/* ================= APP STATE ================= */
+const DEFAULT_STATE = {
+  onboarded: false,
+  loggedIn: false,
+  themeMode: "dark",
+  accent: { r: 46, g: 229, b: 157 },
+  monet: false,
+  plan: { maxRisk: 100.0, maxTrades: 20, maxLoss: 100.0, minRR: 1.5, maxPos: 1000.0 },
+  todayTrades: 0,
+  todayLoss: 0,
+  profile: { first: "Oleksandr", last: "Pshenychnyi", email: "oleksandr@example.com", subActive: true },
+  logs: [
+    { amount: "+ 64.5 $", dir: "Long", pair: "BTCUSDT", ok: true },
+    { amount: "- 124.0 $", dir: "Long", pair: "BTCUSDT", ok: false },
+    { amount: "+ 42.0 $", dir: "Short", pair: "ETHUSDT", ok: true },
+    { amount: "- 88.5 $", dir: "Short", pair: "SOLUSDT", ok: false },
+    { amount: "- 35.0 $", dir: "Long", pair: "BTCUSDT", ok: true },
+    { amount: "+ 51.0 $", dir: "Short", pair: "ETHUSDT", ok: false }
+  ],
+  mistakes: [
+    { name: "Exceeded max risk per trade", count: 4 },
+    { name: "Exceeded max trades per day", count: 3 },
+    { name: "Exceeded max daily loss", count: 2 },
+    { name: "Invalid stop-loss setup", count: 1 }
+  ]
+};
+
+let state = loadState();
+let currentTab = "plan";
+let currentAuthView = "login";
+let checkSub = "manual";
+let checkDirection = "Long";
+let webDirection = "Long";
+let pendingTrade = null;
+let obStep = 0;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("ait_state_v1");
+    if (raw) return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch (e) {}
+  return structuredClone(DEFAULT_STATE);
+}
+function saveState() {
+  try { localStorage.setItem("ait_state_v1", JSON.stringify(state)); } catch (e) {}
+}
+
+/* ================= ONBOARDING ================= */
+const OB_STEPS = [
+  {
+    icon: ICONS.check,
+    title: "Anti Impulse for TRADE",
+    desc: "Stop emotional trades before they happen. Define strict risk rules once and let the app guard your discipline."
+  },
+  {
+    icon: ICONS.plan,
+    title: "1. Set Your Trading Plan",
+    desc: "Configure your maximum risk per trade, daily trade cap, and maximum daily loss inside the Plan tab."
+  },
+  {
+    icon: ICONS.xCircle,
+    title: "2. Check Before Committing",
+    desc: "Verify trades manually or use the Integrated browser. Any rule breach triggers a Plan Violation warning before execution."
+  },
+  {
+    icon: ICONS.passport,
+    title: "3. Track Your Trade Passport",
+    desc: "Review your Discipline Score, weekly & monthly trends, activity heatmap, and full trade compliance logs."
+  }
+];
+
+function renderOnboarding() {
+  const s = OB_STEPS[obStep];
+  document.getElementById("ob-icon").innerHTML = s.icon;
+  document.getElementById("ob-title").textContent = s.title;
+  document.getElementById("ob-desc").textContent = s.desc;
+  document.getElementById("ob-dots").innerHTML = OB_STEPS.map((_, i) =>
+    `<div class="ob-dot ${i === obStep ? "active" : ""}"></div>`
+  ).join("");
+  document.getElementById("ob-back").style.visibility = obStep === 0 ? "hidden" : "visible";
+  document.getElementById("ob-next").textContent = obStep === OB_STEPS.length - 1 ? "Get Started" : "Next";
+}
+
+function stepOnboarding(delta) {
+  if (obStep + delta >= OB_STEPS.length) { finishOnboarding(); return; }
+  obStep = Math.max(0, obStep + delta);
+  renderOnboarding();
+}
+
+function finishOnboarding() {
+  state.onboarded = true;
+  saveState();
+  document.getElementById("onboarding").classList.add("hidden");
+  showRootView();
+}
+
+/* ================= THEME & ACCENT ENGINE ================= */
+function applyAccent(r, g, b) {
+  const root = document.documentElement.style;
+  root.setProperty("--accent-r", r);
+  root.setProperty("--accent-g", g);
+  root.setProperty("--accent-b", b);
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  root.setProperty("--on-accent", lum > 140 ? "#0B111E" : "#FFFFFF");
+
+  const hex = "#" + [r, g, b].map(v => Number(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  const hexEl = document.getElementById("rgb-hex");
+  if (hexEl) hexEl.textContent = hex;
+  document.getElementById("sl-r").value = r;
+  document.getElementById("sl-g").value = g;
+  document.getElementById("sl-b").value = b;
+}
+
+function onRgbInput() {
+  if (state.monet) {
+    state.monet = false;
+    document.getElementById("sw-monet").classList.remove("on");
+  }
+  state.accent = {
+    r: Number(document.getElementById("sl-r").value),
+    g: Number(document.getElementById("sl-g").value),
+    b: Number(document.getElementById("sl-b").value)
+  };
+  applyAccent(state.accent.r, state.accent.g, state.accent.b);
+  saveState();
+}
+
+function toggleMonet() {
+  state.monet = !state.monet;
+  document.getElementById("sw-monet").classList.toggle("on", state.monet);
+  if (state.monet) {
+    let rgbStr = "125,180,255";
+    if (window.AndroidBridge && window.AndroidBridge.getMonetAccentRgb) {
+      rgbStr = window.AndroidBridge.getMonetAccentRgb();
+    }
+    const [r, g, b] = rgbStr.split(",").map(Number);
+    applyAccent(r, g, b);
+    showToast("Monet dynamic color applied");
+  } else {
+    applyAccent(state.accent.r, state.accent.g, state.accent.b);
+  }
+  saveState();
+}
+
+function resolveIsLight() {
+  if (state.themeMode === "light") return true;
+  if (state.themeMode === "dark") return false;
+  if (window.AndroidBridge && window.AndroidBridge.isSystemDarkMode) {
+    return !window.AndroidBridge.isSystemDarkMode();
+  }
+  return window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function applyTheme() {
+  const isLight = resolveIsLight();
+  document.body.classList.toggle("light", isLight);
+  ["light", "dark", "system"].forEach(m => {
+    document.getElementById("th-" + m).classList.toggle("active", state.themeMode === m);
+  });
+  if (window.AndroidBridge && window.AndroidBridge.setSystemBarStyle) {
+    window.AndroidBridge.setSystemBarStyle(isLight, isLight ? "#F3F6FB" : "#0B111E");
+  }
+}
+
+function setThemeMode(mode) {
+  state.themeMode = mode;
+  saveState();
+  applyTheme();
+}
+
+window.onSystemThemeChanged = function() {
+  if (state.themeMode === "system") applyTheme();
+};
+
+/* ================= AUTH ================= */
+function setAuthView(view) {
+  currentAuthView = view;
+  ["login", "signup", "reset", "reset-wait"].forEach(v => {
+    document.getElementById("auth-" + v).classList.toggle("hidden", v !== view);
+  });
+  document.getElementById("auth-tab-login").classList.toggle("active", view !== "signup");
+  document.getElementById("auth-tab-signup").classList.toggle("active", view === "signup");
+}
+
+function doLogin() {
+  const email = document.getElementById("login-email").value.trim();
+  if (email) state.profile.email = email;
+  state.loggedIn = true;
+  saveState();
+  showRootView();
+}
+
+function doSignup() {
+  const email = document.getElementById("signup-email").value.trim();
+  const p1 = document.getElementById("signup-pass").value;
+  const p2 = document.getElementById("signup-confirm").value;
+  if (p1 && p2 && p1 !== p2) {
+    showToast("Passwords do not match");
+    return;
+  }
+  if (email) state.profile.email = email;
+  state.loggedIn = true;
+  saveState();
+  showRootView();
+}
+
+function doLogout() {
+  state.loggedIn = false;
+  saveState();
+  setAuthView("login");
+  showRootView();
+}
+
+/* ================= NAVIGATION ================= */
+function showRootView() {
+  if (!state.onboarded) {
+    obStep = 0;
+    renderOnboarding();
+    document.getElementById("onboarding").classList.remove("hidden");
+    document.getElementById("auth-wrap").classList.add("hidden");
+    document.getElementById("app-wrap").classList.add("hidden");
+    return;
+  }
+  document.getElementById("onboarding").classList.add("hidden");
+  document.getElementById("auth-wrap").classList.toggle("hidden", state.loggedIn);
+  document.getElementById("app-wrap").classList.toggle("hidden", !state.loggedIn);
+  if (state.loggedIn) {
+    syncPlanInputs();
+    syncProfileInputs();
+    renderPassport();
+    setTab(currentTab);
+  }
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  ["plan", "passport", "check", "settings"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+  });
+  if (tab === "passport") renderPassport();
+  if (tab === "check") resetCheckView();
+}
+
+window.handleAndroidBack = function() {
+  if (!document.getElementById("modal").classList.contains("hidden")) {
+    closeModal();
+    return true;
+  }
+  if (state.loggedIn && currentTab === "check" &&
+      (!document.getElementById("chk-warning").classList.contains("hidden") ||
+       !document.getElementById("chk-approved").classList.contains("hidden"))) {
+    resetCheckView();
+    return true;
+  }
+  if (state.loggedIn && currentTab !== "plan") {
+    setTab("plan");
+    return true;
+  }
+  if (!state.loggedIn && currentAuthView !== "login") {
+    setAuthView("login");
+    return true;
+  }
+  return false;
+};
+
+/* ================= PLAN ================= */
+function syncPlanInputs() {
+  document.getElementById("plan-max-risk").value = state.plan.maxRisk.toFixed(1);
+  document.getElementById("plan-max-trades").value = state.plan.maxTrades;
+  document.getElementById("plan-max-loss").value = state.plan.maxLoss.toFixed(1);
+  document.getElementById("plan-min-rr").value = state.plan.minRR.toFixed(1);
+  document.getElementById("plan-max-pos").value = state.plan.maxPos.toFixed(1);
+}
+
+function toggleAdvanced() {
+  const bar = document.getElementById("adv-toggle");
+  const body = document.getElementById("adv-body");
+  bar.classList.toggle("expanded");
+  body.classList.toggle("hidden");
+}
+
+function savePlan() {
+  state.plan.maxRisk = Math.max(1, parseFloat(document.getElementById("plan-max-risk").value) || 100);
+  state.plan.maxTrades = Math.max(0, parseInt(document.getElementById("plan-max-trades").value, 10) || 0);
+  state.plan.maxLoss = Math.max(1, parseFloat(document.getElementById("plan-max-loss").value) || 100);
+  state.plan.minRR = Math.max(0.1, parseFloat(document.getElementById("plan-min-rr").value) || 1.5);
+  state.plan.maxPos = Math.max(1, parseFloat(document.getElementById("plan-max-pos").value) || 1000);
+  saveState();
+  showToast("Trading plan saved");
+}
+
+/* ================= PASSPORT ================= */
+function setPassportSub(sub) {
+  ["overview", "stats", "logs"].forEach(s => {
+    document.getElementById("pp-" + s).classList.toggle("hidden", s !== sub);
+    document.getElementById("pp-btn-" + s).classList.toggle("active", s === sub);
+  });
+}
+
+function renderPassport() {
+  // Discipline score: 100 on initial sample or recalculated as new trades are logged
+  const okCount = state.logs.filter(l => l.ok).length;
+  const score = state.todayTrades === 0 ? 100 : Math.round((okCount / state.logs.length) * 100);
+  document.getElementById("score-num").textContent = score;
+  const circ = 439.82;
+  document.getElementById("score-arc").setAttribute("stroke-dashoffset", (circ * (1 - score / 100)).toFixed(2));
+
+  // Weekly bar charts (matching exact Figma heights)
+  const days = [
+    { d: "Mon", h: 18 }, { d: "Tue", h: 36 }, { d: "Wed", h: 24 },
+    { d: "Thr", h: 56 }, { d: "Fri", h: 30 }, { d: "Sat", h: 72 }, { d: "Sun", h: 92 }
+  ];
+  const barsHtml = days.map(x =>
+    `<div class="bar-col"><div class="bar-fill" style="height:${x.h}%"></div><div class="bar-lbl">${x.d}</div></div>`
+  ).join("");
+  document.getElementById("overview-bars").innerHTML = barsHtml;
+  document.getElementById("stats-bars").innerHTML = barsHtml;
+
+  // Common mistakes
+  const totalM = state.mistakes.reduce((a, b) => a + b.count, 0) || 1;
+  document.getElementById("mistakes-list").innerHTML = state.mistakes.map(m => {
+    const pct = Math.round((m.count / totalM) * 100);
+    return `<div class="mistake-card">
+      <div class="mistake-top"><span>${m.name}</span><span>${pct} %</span></div>
+      <div class="mistake-track"><div class="mistake-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join("");
+
+  // Monthly line chart (01..31 odd labels)
+  const pts = [18, 42, 26, 52, 48, 60, 56, 68, 60, 74, 72, 82, 76, 86, 82, 92, 84, 72, 68, 76, 88, 102];
+  const stepX = 304 / (pts.length - 1);
+  const poly = pts.map((v, i) => `${(8 + i * stepX).toFixed(1)},${(104 - v * 0.92).toFixed(1)}`).join(" ");
+  let labels = "";
+  for (let d = 1; d <= 31; d += 2) {
+    const x = 8 + ((d - 1) / 30) * 304;
+    labels += `<text x="${x.toFixed(1)}" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">${String(d).padStart(2, "0")}</text>`;
+  }
+  document.getElementById("month-line-svg").innerHTML =
+    `<polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${poly}" />${labels}`;
+
+  // Heatmap (7 x 22 deterministic pattern matching Figma)
+  let hm = "";
+  const activeSeeds = new Set([23,27,31,42,45,49,54,60,65,71,78,86,93,100,104,112,118,124,132,137,140,145,149]);
+  for (let i = 0; i < 154; i++) {
+    let cls = "";
+    if (activeSeeds.has(i)) cls = (i % 3 === 0) ? "l3" : (i % 2 === 0 ? "l2" : "l1");
+    hm += `<div class="hm-cell ${cls}"></div>`;
+  }
+  document.getElementById("heatmap-grid").innerHTML = hm;
+
+  // Logs
+  document.getElementById("pp-logs").innerHTML = state.logs.map(l => `
+    <div class="log-card">
+      <div>
+        <div class="log-amount">${l.amount}</div>
+        <div class="log-meta">${l.dir}${l.pair ? " · " + l.pair : ""}</div>
+      </div>
+      <div class="log-badge ${l.ok ? "ok" : "bad"}">${l.ok ? "Followed the plan" : "Violated the plan"}</div>
+    </div>
+  `).join("");
+}
+
+/* ================= CHECK ================= */
+function setCheckSub(sub) {
+  checkSub = sub;
+  document.getElementById("chk-btn-manual").classList.toggle("active", sub === "manual");
+  document.getElementById("chk-btn-integrated").classList.toggle("active", sub === "integrated");
+  document.getElementById("chk-manual").classList.toggle("hidden", sub !== "manual");
+  document.getElementById("chk-integrated").classList.toggle("hidden", sub !== "integrated");
+}
+
+function resetCheckView() {
+  document.getElementById("check-sub-tabs").classList.remove("hidden");
+  document.getElementById("chk-warning").classList.add("hidden");
+  document.getElementById("chk-approved").classList.add("hidden");
+  setCheckSub(checkSub);
+}
+
+function setDirection(dir) {
+  checkDirection = dir;
+  document.getElementById("dir-long").classList.toggle("active", dir === "Long");
+  document.getElementById("dir-short").classList.toggle("active", dir === "Short");
+}
+
+function setWebDir(dir) {
+  webDirection = dir;
+  document.getElementById("web-long").classList.toggle("active", dir === "Long");
+  document.getElementById("web-short").classList.toggle("active", dir === "Short");
+}
+
+function switchSite(btn, url, pair, price) {
+  document.querySelectorAll(".site-chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("browser-url-text").textContent = url;
+  document.getElementById("broker-pair").textContent = pair;
+  document.getElementById("broker-price").textContent = price;
+}
+
+function evaluateTrade(trade) {
+  pendingTrade = trade;
+  const violations = [];
+  const passed = [];
+  const nextTrades = state.todayTrades + 1;
+  const projectedLoss = state.todayLoss + trade.risk;
+
+  if (trade.risk > state.plan.maxRisk) {
+    violations.push({ rule: "Max risk per trade", detail: `${trade.risk.toFixed(0)} / ${state.plan.maxRisk.toFixed(0)} USD`, mIdx: 0 });
+  } else {
+    passed.push({ rule: "Max risk per trade", detail: `${trade.risk.toFixed(0)} / ${state.plan.maxRisk.toFixed(0)} USD` });
+  }
+
+  if (nextTrades > state.plan.maxTrades) {
+    violations.push({ rule: "Max trades per day", detail: `${nextTrades} / ${state.plan.maxTrades} Trades`, mIdx: 1 });
+  } else {
+    passed.push({ rule: "Max trades per day", detail: `${nextTrades} / ${state.plan.maxTrades} Trades` });
+  }
+
+  if (projectedLoss > state.plan.maxLoss) {
+    violations.push({ rule: "Max daily loss", detail: `${projectedLoss.toFixed(0)} / ${state.plan.maxLoss.toFixed(0)} USD`, mIdx: 2 });
+  } else {
+    passed.push({ rule: "Max daily loss", detail: `${projectedLoss.toFixed(0)} / ${state.plan.maxLoss.toFixed(0)} USD` });
+  }
+
+  if (trade.invalidSl) {
+    violations.push({ rule: "Stop-loss direction", detail: `${trade.dir} SL invalid`, mIdx: 3 });
+  }
+
+  pendingTrade.violations = violations;
+
+  document.getElementById("check-sub-tabs").classList.add("hidden");
+  document.getElementById("chk-manual").classList.add("hidden");
+  document.getElementById("chk-integrated").classList.add("hidden");
+
+  if (violations.length > 0) {
+    document.getElementById("violated-rules-list").innerHTML = violations.map(v =>
+      `<div class="rule-row"><span>${v.rule}</span><span>${v.detail}</span></div>`
+    ).join("");
+    document.getElementById("chk-warning").classList.remove("hidden");
+    document.getElementById("chk-approved").classList.add("hidden");
+  } else {
+    document.getElementById("approved-rules-list").innerHTML = passed.map(p =>
+      `<div class="rule-row"><span>${p.rule}</span><span style="color:var(--accent)">${p.detail}</span></div>`
+    ).join("");
+    document.getElementById("chk-approved").classList.remove("hidden");
+    document.getElementById("chk-warning").classList.add("hidden");
+  }
+}
+
+function runManualCheck() {
+  const pair = (document.getElementById("chk-pair").value || "BTCUSDT").trim().toUpperCase();
+  const entry = parseFloat(document.getElementById("chk-entry").value) || 0;
+  const sl = parseFloat(document.getElementById("chk-sl").value) || 0;
+  const size = parseFloat(document.getElementById("chk-size").value) || 0;
+
+  let risk = size;
+  let invalidSl = false;
+  if (entry > 0 && sl > 0 && sl !== entry) {
+    risk = Math.abs(entry - sl) / entry * size;
+    if (checkDirection === "Long" && sl > entry) invalidSl = true;
+    if (checkDirection === "Short" && sl < entry) invalidSl = true;
+  }
+
+  evaluateTrade({ pair, dir: checkDirection, risk, invalidSl });
+}
+
+function interceptWebTrade() {
+  const site = document.getElementById("browser-url-text").textContent;
+  const pair = document.getElementById("broker-pair").textContent.replace("/", "");
+  const risk = parseFloat(document.getElementById("web-risk").value) || 0;
+
+  openModal(
+    "Discipline Check",
+    `Anti-Impulse intercepted a <strong>${webDirection} ${pair}</strong> order on <strong>${site}</strong> with estimated risk of <strong>${risk} USD</strong>.`,
+    "",
+    [
+      { label: "Cancel", cls: "btn btn-sm", fn: closeModal },
+      { label: "Check Order", cls: "btn btn-accent btn-sm", fn: () => {
+        closeModal();
+        evaluateTrade({ pair, dir: webDirection, risk, invalidSl: false });
+      }}
+    ]
+  );
+}
+
+function cancelTrade() {
+  pendingTrade = null;
+  resetCheckView();
+}
+
+function goChangePlan() {
+  pendingTrade = null;
+  resetCheckView();
+  setTab("plan");
+}
+
+function commitTrade(followed) {
+  if (pendingTrade) {
+    state.todayTrades += 1;
+    if (!followed) {
+      state.todayLoss += pendingTrade.risk;
+      (pendingTrade.violations || []).forEach(v => {
+        if (state.mistakes[v.mIdx]) state.mistakes[v.mIdx].count += 1;
+      });
+    }
+    state.logs.unshift({
+      amount: `${followed ? "+" : "-"} ${pendingTrade.risk.toFixed(1)} $`,
+      dir: pendingTrade.dir,
+      pair: pendingTrade.pair,
+      ok: followed
+    });
+    saveState();
+  }
+  pendingTrade = null;
+  resetCheckView();
+  showToast(followed ? "Trade approved & logged" : "Logged as plan violation");
+  setTab("passport");
+  setPassportSub("logs");
+}
+
+/* ================= SETTINGS ================= */
+function toggleSection(hdr, bodyId) {
+  hdr.classList.toggle("expanded");
+  document.getElementById(bodyId).classList.toggle("hidden");
+}
+
+function toggleSwitch(el, label) {
+  el.classList.toggle("on");
+  showToast(`${label} ${el.classList.contains("on") ? "enabled" : "disabled"}`);
+}
+
+function syncProfileInputs() {
+  document.getElementById("prof-first").value = state.profile.first;
+  document.getElementById("prof-last").value = state.profile.last;
+  document.getElementById("prof-email").value = state.profile.email;
+  document.getElementById("sub-status").textContent = state.profile.subActive ? "activated" : "canceled";
+  document.getElementById("sub-days").textContent = state.profile.subActive ? "14 days" : "—";
+  document.getElementById("sub-btn").textContent = state.profile.subActive ? "Cancel subscription" : "Reactivate subscription";
+}
+
+function toggleSubscription() {
+  state.profile.subActive = !state.profile.subActive;
+  saveState();
+  syncProfileInputs();
+  showToast(state.profile.subActive ? "Subscription reactivated" : "Subscription canceled");
+}
+
+function saveProfile() {
+  state.profile.first = document.getElementById("prof-first").value.trim() || "Oleksandr";
+  state.profile.last = document.getElementById("prof-last").value.trim() || "Pshenychnyi";
+  const em = document.getElementById("prof-email").value.trim();
+  if (em) state.profile.email = em;
+  saveState();
+  showToast("Profile changes saved");
+}
+
+function openExportModal() {
+  const json = JSON.stringify({ plan: state.plan, logs: state.logs }, null, 2);
+  openModal(
+    "Export JSON",
+    "Copy your trading plan and logs backup below:",
+    `<textarea class="modal-textarea" readonly>${json}</textarea>`,
+    [{ label: "Close", cls: "btn btn-sm", fn: closeModal }]
+  );
+}
+
+function openImportModal() {
+  openModal(
+    "Import JSON",
+    "Paste exported JSON to restore your plan and logs:",
+    `<textarea class="modal-textarea" id="import-json-txt" placeholder='{"plan":{...}}'></textarea>`,
+    [
+      { label: "Cancel", cls: "btn btn-sm", fn: closeModal },
+      { label: "Import", cls: "btn btn-accent btn-sm", fn: () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("import-json-txt").value);
+          if (parsed.plan) state.plan = Object.assign(state.plan, parsed.plan);
+          if (Array.isArray(parsed.logs)) state.logs = parsed.logs;
+          saveState();
+          syncPlanInputs();
+          renderPassport();
+          closeModal();
+          showToast("Data imported");
+        } catch (e) {
+          showToast("Invalid JSON format");
+        }
+      }}
+    ]
+  );
+}
+
+function confirmDeleteAccount() {
+  openModal(
+    "Delete account",
+    "This will erase local data and reset the app to first-time onboarding. Continue?",
+    "",
+    [
+      { label: "Cancel", cls: "btn btn-sm", fn: closeModal },
+      { label: "Delete", cls: "btn btn-sm", fn: () => {
+        closeModal();
+        localStorage.removeItem("ait_state_v1");
+        state = structuredClone(DEFAULT_STATE);
+        applyTheme();
+        applyAccent(state.accent.r, state.accent.g, state.accent.b);
+        showRootView();
+      }}
+    ]
+  );
+}
+
+/* ================= MODAL & TOAST ================= */
+function openModal(title, bodyHtml, extraHtml, buttons) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHtml;
+  document.getElementById("modal-extra").innerHTML = extraHtml || "";
+  const act = document.getElementById("modal-actions");
+  act.innerHTML = "";
+  act.style.gridTemplateColumns = buttons.length === 1 ? "1fr" : "1fr 1fr";
+  buttons.forEach(b => {
+    const el = document.createElement("button");
+    el.className = b.cls;
+    el.textContent = b.label;
+    el.onclick = b.fn;
+    act.appendChild(el);
+  });
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+}
+
+/* ================= INIT ================= */
+document.getElementById("ico-plan").innerHTML = ICONS.plan;
+document.getElementById("ico-passport").innerHTML = ICONS.passport;
+document.getElementById("ico-check").innerHTML = ICONS.check;
+document.getElementById("ico-settings").innerHTML = ICONS.settings;
+document.getElementById("icon-violation").innerHTML = ICONS.xCircle;
+document.getElementById("icon-approved").innerHTML = ICONS.okCircle;
+
+document.getElementById("sw-monet").classList.toggle("on", state.monet);
+applyTheme();
+if (state.monet) {
+  let rgbStr = "125,180,255";
+  if (window.AndroidBridge && window.AndroidBridge.getMonetAccentRgb) {
+    rgbStr = window.AndroidBridge.getMonetAccentRgb();
+  }
+  const [r, g, b] = rgbStr.split(",").map(Number);
+  applyAccent(r, g, b);
+} else {
+  applyAccent(state.accent.r, state.accent.g, state.accent.b);
+}
+showRootView();
+</script>
+</body>
+</html>
