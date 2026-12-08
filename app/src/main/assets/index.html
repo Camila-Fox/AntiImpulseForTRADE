@@ -11,6 +11,8 @@
     --accent-b: 157;
     --accent: rgb(var(--accent-r), var(--accent-g), var(--accent-b));
     --on-accent: #0B111E;
+    --success: #2FE2A4;
+    --on-success: #0B111E;
     --danger: #F25C69;
     --on-danger: #0B111E;
 
@@ -275,6 +277,10 @@
     background: var(--accent);
     color: var(--on-accent);
   }
+  .btn-success {
+    background: var(--success);
+    color: var(--on-success);
+  }
   .btn-sm {
     padding: 9px 12px;
     font-size: 13px;
@@ -407,7 +413,7 @@
     margin-top: 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 2px;
   }
   .push-bottom {
     margin-top: auto;
@@ -532,6 +538,16 @@
   }
 
   /* Logs */
+  .empty-state {
+    background: var(--card);
+    border: 1px dashed var(--border-soft);
+    border-radius: 10px;
+    padding: 32px 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
   .log-card {
     background: var(--card-elev);
     border-radius: 10px;
@@ -540,6 +556,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 10px;
   }
   .log-amount {
     font-size: 19px;
@@ -556,10 +573,11 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .log-badge.ok {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--success);
+    color: var(--on-success);
   }
   .log-badge.bad {
     background: var(--danger);
@@ -688,7 +706,7 @@
     margin: 6px 0 18px;
   }
   .result-icon.bad { color: var(--danger); }
-  .result-icon.ok { color: var(--accent); }
+  .result-icon.ok { color: var(--success); }
   .result-title {
     font-size: 28px;
     font-weight: 700;
@@ -715,6 +733,7 @@
     padding: 9px 11px;
     display: flex;
     justify-content: space-between;
+    gap: 8px;
     font-size: 13px;
     font-weight: 700;
     margin-bottom: 8px;
@@ -904,13 +923,23 @@
     height: 74px;
     border-radius: 50%;
     background: var(--avatar-bg);
-    border: 1px solid var(--border-soft);
+    border: 1.5px solid var(--border-soft);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--text-muted);
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
   }
+  .avatar-circle:active { opacity: 0.85; border-color: var(--accent); }
   .avatar-circle svg { width: 34px; height: 34px; }
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   .nested-box {
     border: 1px solid var(--border-soft);
     border-radius: 8px;
@@ -971,7 +1000,7 @@
   }
   .modal-textarea {
     width: 100%;
-    height: 130px;
+    height: 150px;
     background: var(--input-bg);
     color: var(--text);
     border: 1px solid var(--border-soft);
@@ -1091,7 +1120,7 @@
       <div class="plan-card">
         <div class="plan-card-title">Max risk per trade</div>
         <div class="unit-row">
-          <input class="input-box" id="plan-max-risk" type="number" step="0.1" value="100.0" />
+          <input class="input-box" id="plan-max-risk" type="number" step="0.1" min="0.1" value="100.0" />
           <span class="unit-label">USD</span>
         </div>
       </div>
@@ -1099,7 +1128,7 @@
       <div class="plan-card">
         <div class="plan-card-title">Max trades per day</div>
         <div class="unit-row">
-          <input class="input-box" id="plan-max-trades" type="number" step="1" value="20" />
+          <input class="input-box" id="plan-max-trades" type="number" step="1" min="1" value="20" />
           <span class="unit-label">Trades</span>
         </div>
       </div>
@@ -1107,7 +1136,7 @@
       <div class="plan-card">
         <div class="plan-card-title">Max daily loss</div>
         <div class="unit-row">
-          <input class="input-box" id="plan-max-loss" type="number" step="0.1" value="100.0" />
+          <input class="input-box" id="plan-max-loss" type="number" step="0.1" min="0.1" value="100.0" />
           <span class="unit-label">USD</span>
         </div>
       </div>
@@ -1121,14 +1150,14 @@
         <div class="plan-card">
           <div class="plan-card-title">Min Risk / Reward ratio</div>
           <div class="unit-row">
-            <input class="input-box" id="plan-min-rr" type="number" step="0.1" value="1.5" />
+            <input class="input-box" id="plan-min-rr" type="number" step="0.1" min="0.1" value="1.5" />
             <span class="unit-label">R:R</span>
           </div>
         </div>
         <div class="plan-card">
           <div class="plan-card-title">Max position size</div>
           <div class="unit-row">
-            <input class="input-box" id="plan-max-pos" type="number" step="10" value="1000.0" />
+            <input class="input-box" id="plan-max-pos" type="number" step="10" min="1" value="1000.0" />
             <span class="unit-label">USD</span>
           </div>
         </div>
@@ -1232,7 +1261,7 @@
         <div class="check-field">
           <div class="check-field-label">Stop-loss</div>
           <div class="check-field-box unit-row">
-            <input class="input-box" id="chk-sl" type="number" step="0.1" value="100.0" />
+            <input class="input-box" id="chk-sl" type="number" step="0.1" value="95.0" />
             <span class="unit-label">USD</span>
           </div>
         </div>
@@ -1240,7 +1269,7 @@
         <div class="check-field">
           <div class="check-field-label">Take-profit</div>
           <div class="check-field-box unit-row">
-            <input class="input-box" id="chk-tp" type="number" step="0.1" value="100.0" />
+            <input class="input-box" id="chk-tp" type="number" step="0.1" value="110.0" />
             <span class="unit-label">USD</span>
           </div>
         </div>
@@ -1248,7 +1277,7 @@
         <div class="check-field">
           <div class="check-field-label">Position size</div>
           <div class="check-field-box unit-row">
-            <input class="input-box" id="chk-size" type="number" step="0.1" value="100.0" />
+            <input class="input-box" id="chk-size" type="number" step="0.1" value="500.0" />
             <span class="unit-label">USD</span>
           </div>
         </div>
@@ -1290,7 +1319,7 @@
             </div>
             <div class="broker-grid">
               <div>
-                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Risk / Size (USD)</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Risk (USD)</div>
                 <input class="input-box" id="web-risk" type="number" value="124" />
               </div>
               <div>
@@ -1327,7 +1356,7 @@
           <div id="approved-rules-list"></div>
         </div>
         <div class="result-actions">
-          <button class="btn btn-accent" onclick="commitTrade(true)">Proceed with trade</button>
+          <button class="btn btn-success" onclick="commitTrade(true)">Proceed with trade</button>
           <button class="btn" onclick="cancelTrade()">Back to Check</button>
         </div>
       </div>
@@ -1425,16 +1454,13 @@
         </div>
         <div class="settings-body" id="set-prof-body">
           <div class="profile-top">
-            <div class="avatar-circle">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-              </svg>
-            </div>
+            <div class="avatar-circle" id="avatar-btn" onclick="pickAvatar()" title="Tap to change profile picture"></div>
+            <input type="file" id="avatar-file-fallback" accept="image/*" class="hidden" onchange="onFallbackFilePicked(event)" />
             <div>
               <label class="small-lbl" style="margin-top:0;">First Name</label>
-              <input class="input-box" id="prof-first" value="Oleksandr" />
+              <input class="input-box" id="prof-first" placeholder="First Name" />
               <label class="small-lbl">Last Name</label>
-              <input class="input-box" id="prof-last" value="Pshenychnyi" />
+              <input class="input-box" id="prof-last" placeholder="Last Name" />
             </div>
           </div>
 
@@ -1450,17 +1476,17 @@
           <div class="nested-box">
             <div class="nested-title">Password change</div>
             <label class="small-lbl">Old password</label>
-            <input class="input-box" type="password" placeholder="Password" />
+            <input class="input-box" id="prof-old-pw" type="password" placeholder="Password" />
             <label class="small-lbl">New password</label>
-            <input class="input-box" type="password" placeholder="Password" />
+            <input class="input-box" id="prof-new-pw" type="password" placeholder="Password" />
             <label class="small-lbl">Confirm new password</label>
-            <input class="input-box" type="password" placeholder="Password" />
+            <input class="input-box" id="prof-conf-pw" type="password" placeholder="Password" />
           </div>
 
           <div class="nested-box">
             <div class="nested-title">Email change</div>
             <label class="small-lbl">Password</label>
-            <input class="input-box" type="password" placeholder="Password" />
+            <input class="input-box" id="prof-email-pw" type="password" placeholder="Password" />
             <label class="small-lbl">Email</label>
             <input class="input-box" id="prof-email" type="email" placeholder="Email" />
           </div>
@@ -1508,17 +1534,32 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-/* ================= INLINE SVG ICONS (matches your Figma SVGs) ================= */
+/* ================= INLINE SVG ICONS ================= */
 const ICONS = {
   plan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
   passport: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M9 16v-5"/><path d="M13 16V8"/><path d="M17 16v-3"/></svg>`,
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><polyline points="9 12 11 14 15 10"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   okCircle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><polyline points="20 33 28 41 44 24"/></svg>`,
-  xCircle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><line x1="22" y1="22" x2="42" y2="42"/><line x1="42" y1="22" x2="22" y2="42"/></svg>`
+  xCircle: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><line x1="22" y1="22" x2="42" y2="42"/><line x1="42" y1="22" x2="22" y2="42"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
 };
 
 /* ================= APP STATE ================= */
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const DEFAULT_MISTAKES = [
+  { key: "maxRisk", name: "Exceeded max risk per trade", count: 0 },
+  { key: "maxTrades", name: "Exceeded max trades per day", count: 0 },
+  { key: "maxLoss", name: "Exceeded max daily loss", count: 0 },
+  { key: "minRR", name: "Below min Risk / Reward ratio", count: 0 },
+  { key: "maxPos", name: "Exceeded max position size", count: 0 },
+  { key: "invalidLevels", name: "Invalid stop-loss / take-profit", count: 0 }
+];
+
 const DEFAULT_STATE = {
   onboarded: false,
   loggedIn: false,
@@ -1526,23 +1567,12 @@ const DEFAULT_STATE = {
   accent: { r: 46, g: 229, b: 157 },
   monet: false,
   plan: { maxRisk: 100.0, maxTrades: 20, maxLoss: 100.0, minRR: 1.5, maxPos: 1000.0 },
+  todayDate: todayKey(),
   todayTrades: 0,
   todayLoss: 0,
-  profile: { first: "Oleksandr", last: "Pshenychnyi", email: "oleksandr@example.com", subActive: true },
-  logs: [
-    { amount: "+ 64.5 $", dir: "Long", pair: "BTCUSDT", ok: true },
-    { amount: "- 124.0 $", dir: "Long", pair: "BTCUSDT", ok: false },
-    { amount: "+ 42.0 $", dir: "Short", pair: "ETHUSDT", ok: true },
-    { amount: "- 88.5 $", dir: "Short", pair: "SOLUSDT", ok: false },
-    { amount: "- 35.0 $", dir: "Long", pair: "BTCUSDT", ok: true },
-    { amount: "+ 51.0 $", dir: "Short", pair: "ETHUSDT", ok: false }
-  ],
-  mistakes: [
-    { name: "Exceeded max risk per trade", count: 4 },
-    { name: "Exceeded max trades per day", count: 3 },
-    { name: "Exceeded max daily loss", count: 2 },
-    { name: "Invalid stop-loss setup", count: 1 }
-  ]
+  profile: { first: "", last: "", email: "oleksandr@example.com", subActive: true, avatar: "" },
+  logs: [],
+  mistakes: structuredClone(DEFAULT_MISTAKES)
 };
 
 let state = loadState();
@@ -1554,15 +1584,35 @@ let webDirection = "Long";
 let pendingTrade = null;
 let obStep = 0;
 
+function ensureTodayCounters() {
+  const today = todayKey();
+  if (state.todayDate !== today) {
+    state.todayDate = today;
+    state.todayTrades = 0;
+    state.todayLoss = 0;
+  }
+}
+
 function loadState() {
   try {
-    const raw = localStorage.getItem("ait_state_v1");
-    if (raw) return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+    const raw = localStorage.getItem("ait_state_v2");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign(structuredClone(DEFAULT_STATE), parsed);
+      merged.plan = Object.assign(structuredClone(DEFAULT_STATE.plan), parsed.plan || {});
+      merged.profile = Object.assign(structuredClone(DEFAULT_STATE.profile), parsed.profile || {});
+      if (!Array.isArray(merged.logs)) merged.logs = [];
+      if (!Array.isArray(merged.mistakes) || merged.mistakes.length < DEFAULT_MISTAKES.length) {
+        merged.mistakes = structuredClone(DEFAULT_MISTAKES);
+      }
+      return merged;
+    }
   } catch (e) {}
   return structuredClone(DEFAULT_STATE);
 }
+
 function saveState() {
-  try { localStorage.setItem("ait_state_v1", JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem("ait_state_v2", JSON.stringify(state)); } catch (e) {}
 }
 
 /* ================= ONBOARDING ================= */
@@ -1575,7 +1625,7 @@ const OB_STEPS = [
   {
     icon: ICONS.plan,
     title: "1. Set Your Trading Plan",
-    desc: "Configure your maximum risk per trade, daily trade cap, and maximum daily loss inside the Plan tab."
+    desc: "Configure your maximum risk per trade, daily trade cap, daily loss limit, minimum R:R, and max position size."
   },
   {
     icon: ICONS.xCircle,
@@ -1801,12 +1851,24 @@ function toggleAdvanced() {
 }
 
 function savePlan() {
-  state.plan.maxRisk = Math.max(1, parseFloat(document.getElementById("plan-max-risk").value) || 100);
-  state.plan.maxTrades = Math.max(0, parseInt(document.getElementById("plan-max-trades").value, 10) || 0);
-  state.plan.maxLoss = Math.max(1, parseFloat(document.getElementById("plan-max-loss").value) || 100);
-  state.plan.minRR = Math.max(0.1, parseFloat(document.getElementById("plan-min-rr").value) || 1.5);
-  state.plan.maxPos = Math.max(1, parseFloat(document.getElementById("plan-max-pos").value) || 1000);
+  const maxRisk = parseFloat(document.getElementById("plan-max-risk").value);
+  const maxTrades = parseInt(document.getElementById("plan-max-trades").value, 10);
+  const maxLoss = parseFloat(document.getElementById("plan-max-loss").value);
+  const minRR = parseFloat(document.getElementById("plan-min-rr").value);
+  const maxPos = parseFloat(document.getElementById("plan-max-pos").value);
+
+  if (!isFinite(maxRisk) || maxRisk <= 0 ||
+      !isFinite(maxTrades) || maxTrades < 1 ||
+      !isFinite(maxLoss) || maxLoss <= 0 ||
+      !isFinite(minRR) || minRR <= 0 ||
+      !isFinite(maxPos) || maxPos <= 0) {
+    showToast("All plan limits must be positive numbers");
+    return;
+  }
+
+  state.plan = { maxRisk, maxTrades, maxLoss, minRR, maxPos };
   saveState();
+  syncPlanInputs();
   showToast("Trading plan saved");
 }
 
@@ -1819,14 +1881,14 @@ function setPassportSub(sub) {
 }
 
 function renderPassport() {
-  // Discipline score: 100 on initial sample or recalculated as new trades are logged
+  // Discipline score: 100 when no trades logged yet, otherwise % of trades that followed plan
   const okCount = state.logs.filter(l => l.ok).length;
-  const score = state.todayTrades === 0 ? 100 : Math.round((okCount / state.logs.length) * 100);
+  const score = state.logs.length === 0 ? 100 : Math.round((okCount / state.logs.length) * 100);
   document.getElementById("score-num").textContent = score;
   const circ = 439.82;
   document.getElementById("score-arc").setAttribute("stroke-dashoffset", (circ * (1 - score / 100)).toFixed(2));
 
-  // Weekly bar charts (matching exact Figma heights)
+  // Weekly bar charts (kept for multi-day statistics showcase)
   const days = [
     { d: "Mon", h: 18 }, { d: "Tue", h: 36 }, { d: "Wed", h: 24 },
     { d: "Thr", h: 56 }, { d: "Fri", h: 30 }, { d: "Sat", h: 72 }, { d: "Sun", h: 92 }
@@ -1837,17 +1899,18 @@ function renderPassport() {
   document.getElementById("overview-bars").innerHTML = barsHtml;
   document.getElementById("stats-bars").innerHTML = barsHtml;
 
-  // Common mistakes
-  const totalM = state.mistakes.reduce((a, b) => a + b.count, 0) || 1;
-  document.getElementById("mistakes-list").innerHTML = state.mistakes.map(m => {
-    const pct = Math.round((m.count / totalM) * 100);
+  // Common mistakes (top 4 sorted by real violation counts)
+  const totalM = state.mistakes.reduce((a, b) => a + b.count, 0);
+  const topMistakes = [...state.mistakes].sort((a, b) => b.count - a.count).slice(0, 4);
+  document.getElementById("mistakes-list").innerHTML = topMistakes.map(m => {
+    const pct = totalM === 0 ? 0 : Math.round((m.count / totalM) * 100);
     return `<div class="mistake-card">
       <div class="mistake-top"><span>${m.name}</span><span>${pct} %</span></div>
       <div class="mistake-track"><div class="mistake-fill" style="width:${pct}%"></div></div>
     </div>`;
   }).join("");
 
-  // Monthly line chart (01..31 odd labels)
+  // Monthly line chart (kept for multi-day statistics showcase)
   const pts = [18, 42, 26, 52, 48, 60, 56, 68, 60, 74, 72, 82, 76, 86, 82, 92, 84, 72, 68, 76, 88, 102];
   const stepX = 304 / (pts.length - 1);
   const poly = pts.map((v, i) => `${(8 + i * stepX).toFixed(1)},${(104 - v * 0.92).toFixed(1)}`).join(" ");
@@ -1859,7 +1922,7 @@ function renderPassport() {
   document.getElementById("month-line-svg").innerHTML =
     `<polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${poly}" />${labels}`;
 
-  // Heatmap (7 x 22 deterministic pattern matching Figma)
+  // Heatmap (kept for multi-day statistics showcase)
   let hm = "";
   const activeSeeds = new Set([23,27,31,42,45,49,54,60,65,71,78,86,93,100,104,112,118,124,132,137,140,145,149]);
   for (let i = 0; i < 154; i++) {
@@ -1869,16 +1932,21 @@ function renderPassport() {
   }
   document.getElementById("heatmap-grid").innerHTML = hm;
 
-  // Logs
-  document.getElementById("pp-logs").innerHTML = state.logs.map(l => `
-    <div class="log-card">
-      <div>
-        <div class="log-amount">${l.amount}</div>
-        <div class="log-meta">${l.dir}${l.pair ? " · " + l.pair : ""}</div>
+  // Logs (empty by default, populated from real checks)
+  const logsEl = document.getElementById("pp-logs");
+  if (state.logs.length === 0) {
+    logsEl.innerHTML = `<div class="empty-state">No trades logged yet.<br/>Run a trade check in the <strong>Check</strong> tab to record your first entry.</div>`;
+  } else {
+    logsEl.innerHTML = state.logs.map(l => `
+      <div class="log-card">
+        <div>
+          <div class="log-amount">${l.amount}</div>
+          <div class="log-meta">${l.dir}${l.pair ? " · " + l.pair : ""}${l.rrText ? " · " + l.rrText : ""}</div>
+        </div>
+        <div class="log-badge ${l.ok ? "ok" : "bad"}">${l.ok ? "Followed the plan" : "Violated the plan"}</div>
       </div>
-      <div class="log-badge ${l.ok ? "ok" : "bad"}">${l.ok ? "Followed the plan" : "Violated the plan"}</div>
-    </div>
-  `).join("");
+    `).join("");
+  }
 }
 
 /* ================= CHECK ================= */
@@ -1918,32 +1986,102 @@ function switchSite(btn, url, pair, price) {
 }
 
 function evaluateTrade(trade) {
+  ensureTodayCounters();
   pendingTrade = trade;
+
   const violations = [];
   const passed = [];
   const nextTrades = state.todayTrades + 1;
   const projectedLoss = state.todayLoss + trade.risk;
 
+  // 1. Max risk per trade
   if (trade.risk > state.plan.maxRisk) {
-    violations.push({ rule: "Max risk per trade", detail: `${trade.risk.toFixed(0)} / ${state.plan.maxRisk.toFixed(0)} USD`, mIdx: 0 });
+    violations.push({
+      rule: "Max risk per trade",
+      detail: `${trade.risk.toFixed(1)} / ${state.plan.maxRisk.toFixed(1)} USD`,
+      mKey: "maxRisk"
+    });
   } else {
-    passed.push({ rule: "Max risk per trade", detail: `${trade.risk.toFixed(0)} / ${state.plan.maxRisk.toFixed(0)} USD` });
+    passed.push({
+      rule: "Max risk per trade",
+      detail: `${trade.risk.toFixed(1)} / ${state.plan.maxRisk.toFixed(1)} USD`
+    });
   }
 
+  // 2. Max trades per day
   if (nextTrades > state.plan.maxTrades) {
-    violations.push({ rule: "Max trades per day", detail: `${nextTrades} / ${state.plan.maxTrades} Trades`, mIdx: 1 });
+    violations.push({
+      rule: "Max trades per day",
+      detail: `${nextTrades} / ${state.plan.maxTrades} Trades`,
+      mKey: "maxTrades"
+    });
   } else {
-    passed.push({ rule: "Max trades per day", detail: `${nextTrades} / ${state.plan.maxTrades} Trades` });
+    passed.push({
+      rule: "Max trades per day",
+      detail: `${nextTrades} / ${state.plan.maxTrades} Trades`
+    });
   }
 
+  // 3. Max daily loss
   if (projectedLoss > state.plan.maxLoss) {
-    violations.push({ rule: "Max daily loss", detail: `${projectedLoss.toFixed(0)} / ${state.plan.maxLoss.toFixed(0)} USD`, mIdx: 2 });
+    violations.push({
+      rule: "Max daily loss",
+      detail: `${projectedLoss.toFixed(1)} / ${state.plan.maxLoss.toFixed(1)} USD`,
+      mKey: "maxLoss"
+    });
   } else {
-    passed.push({ rule: "Max daily loss", detail: `${projectedLoss.toFixed(0)} / ${state.plan.maxLoss.toFixed(0)} USD` });
+    passed.push({
+      rule: "Max daily loss",
+      detail: `${projectedLoss.toFixed(1)} / ${state.plan.maxLoss.toFixed(1)} USD`
+    });
   }
 
+  // 4. Max position size (Advanced)
+  if (trade.size != null) {
+    if (trade.size > state.plan.maxPos) {
+      violations.push({
+        rule: "Max position size",
+        detail: `${trade.size.toFixed(1)} / ${state.plan.maxPos.toFixed(1)} USD`,
+        mKey: "maxPos"
+      });
+    } else {
+      passed.push({
+        rule: "Max position size",
+        detail: `${trade.size.toFixed(1)} / ${state.plan.maxPos.toFixed(1)} USD`
+      });
+    }
+  }
+
+  // 5. Stop-loss / Take-profit direction validity
   if (trade.invalidSl) {
-    violations.push({ rule: "Stop-loss direction", detail: `${trade.dir} SL invalid`, mIdx: 3 });
+    violations.push({
+      rule: "Stop-loss direction",
+      detail: trade.dir === "Long" ? "SL must be < Entry" : "SL must be > Entry",
+      mKey: "invalidLevels"
+    });
+  }
+  if (trade.invalidTp) {
+    violations.push({
+      rule: "Take-profit direction",
+      detail: trade.dir === "Long" ? "TP must be > Entry" : "TP must be < Entry",
+      mKey: "invalidLevels"
+    });
+  }
+
+  // 6. Min Risk / Reward ratio (Advanced)
+  if (trade.rr != null && !trade.invalidSl && !trade.invalidTp) {
+    if (trade.rr < state.plan.minRR) {
+      violations.push({
+        rule: "Min Risk / Reward",
+        detail: `${trade.rr.toFixed(2)} / ${state.plan.minRR.toFixed(2)} R:R`,
+        mKey: "minRR"
+      });
+    } else {
+      passed.push({
+        rule: "Min Risk / Reward",
+        detail: `${trade.rr.toFixed(2)} / ${state.plan.minRR.toFixed(2)} R:R`
+      });
+    }
   }
 
   pendingTrade.violations = violations;
@@ -1954,13 +2092,13 @@ function evaluateTrade(trade) {
 
   if (violations.length > 0) {
     document.getElementById("violated-rules-list").innerHTML = violations.map(v =>
-      `<div class="rule-row"><span>${v.rule}</span><span>${v.detail}</span></div>`
+      `<div class="rule-row"><span>${v.rule}</span><span style="color:var(--danger)">${v.detail}</span></div>`
     ).join("");
     document.getElementById("chk-warning").classList.remove("hidden");
     document.getElementById("chk-approved").classList.add("hidden");
   } else {
     document.getElementById("approved-rules-list").innerHTML = passed.map(p =>
-      `<div class="rule-row"><span>${p.rule}</span><span style="color:var(--accent)">${p.detail}</span></div>`
+      `<div class="rule-row"><span>${p.rule}</span><span style="color:var(--success)">${p.detail}</span></div>`
     ).join("");
     document.getElementById("chk-approved").classList.remove("hidden");
     document.getElementById("chk-warning").classList.add("hidden");
@@ -1968,36 +2106,63 @@ function evaluateTrade(trade) {
 }
 
 function runManualCheck() {
-  const pair = (document.getElementById("chk-pair").value || "BTCUSDT").trim().toUpperCase();
-  const entry = parseFloat(document.getElementById("chk-entry").value) || 0;
-  const sl = parseFloat(document.getElementById("chk-sl").value) || 0;
-  const size = parseFloat(document.getElementById("chk-size").value) || 0;
+  const pair = document.getElementById("chk-pair").value.trim().toUpperCase();
+  const entry = parseFloat(document.getElementById("chk-entry").value);
+  const sl = parseFloat(document.getElementById("chk-sl").value);
+  const tp = parseFloat(document.getElementById("chk-tp").value);
+  const size = parseFloat(document.getElementById("chk-size").value);
 
-  let risk = size;
-  let invalidSl = false;
-  if (entry > 0 && sl > 0 && sl !== entry) {
-    risk = Math.abs(entry - sl) / entry * size;
-    if (checkDirection === "Long" && sl > entry) invalidSl = true;
-    if (checkDirection === "Short" && sl < entry) invalidSl = true;
+  if (!pair) {
+    showToast("Enter a trading pair (e.g. BTCUSDT)");
+    return;
+  }
+  if (!isFinite(entry) || entry <= 0 || !isFinite(sl) || sl <= 0 ||
+      !isFinite(tp) || tp <= 0 || !isFinite(size) || size <= 0) {
+    showToast("All numeric fields must be greater than 0");
+    return;
   }
 
-  evaluateTrade({ pair, dir: checkDirection, risk, invalidSl });
+  const invalidSl = checkDirection === "Long" ? sl >= entry : sl <= entry;
+  const invalidTp = checkDirection === "Long" ? tp <= entry : tp >= entry;
+
+  const stopDist = Math.abs(entry - sl);
+  const profitDist = Math.abs(tp - entry);
+  const risk = stopDist === 0 ? size : (stopDist / entry) * size;
+  const rr = (!invalidSl && !invalidTp && stopDist > 0) ? (profitDist / stopDist) : null;
+
+  evaluateTrade({
+    pair,
+    dir: checkDirection,
+    size,
+    risk,
+    rr,
+    invalidSl,
+    invalidTp
+  });
 }
 
 function interceptWebTrade() {
   const site = document.getElementById("browser-url-text").textContent;
   const pair = document.getElementById("broker-pair").textContent.replace("/", "");
-  const risk = parseFloat(document.getElementById("web-risk").value) || 0;
+  const risk = parseFloat(document.getElementById("web-risk").value);
+  const slPct = parseFloat(document.getElementById("web-sl").value);
+
+  if (!isFinite(risk) || risk <= 0 || !isFinite(slPct) || slPct <= 0) {
+    showToast("Enter positive risk and stop-loss %");
+    return;
+  }
+
+  const estSize = (risk / (slPct / 100));
 
   openModal(
     "Discipline Check",
-    `Anti-Impulse intercepted a <strong>${webDirection} ${pair}</strong> order on <strong>${site}</strong> with estimated risk of <strong>${risk} USD</strong>.`,
+    `Anti-Impulse intercepted a <strong>${webDirection} ${pair}</strong> order on <strong>${site}</strong> with estimated risk of <strong>${risk.toFixed(1)} USD</strong>.`,
     "",
     [
       { label: "Cancel", cls: "btn btn-sm", fn: closeModal },
       { label: "Check Order", cls: "btn btn-accent btn-sm", fn: () => {
         closeModal();
-        evaluateTrade({ pair, dir: webDirection, risk, invalidSl: false });
+        evaluateTrade({ pair, dir: webDirection, size: estSize, risk, rr: null, invalidSl: false, invalidTp: false });
       }}
     ]
   );
@@ -2016,17 +2181,26 @@ function goChangePlan() {
 
 function commitTrade(followed) {
   if (pendingTrade) {
+    ensureTodayCounters();
     state.todayTrades += 1;
+    state.todayLoss += pendingTrade.risk;
+
     if (!followed) {
-      state.todayLoss += pendingTrade.risk;
+      const seenKeys = new Set();
       (pendingTrade.violations || []).forEach(v => {
-        if (state.mistakes[v.mIdx]) state.mistakes[v.mIdx].count += 1;
+        if (v.mKey && !seenKeys.has(v.mKey)) {
+          seenKeys.add(v.mKey);
+          const item = state.mistakes.find(m => m.key === v.mKey);
+          if (item) item.count += 1;
+        }
       });
     }
+
     state.logs.unshift({
       amount: `${followed ? "+" : "-"} ${pendingTrade.risk.toFixed(1)} $`,
       dir: pendingTrade.dir,
       pair: pendingTrade.pair,
+      rrText: pendingTrade.rr != null ? `R:R ${pendingTrade.rr.toFixed(1)}` : "",
       ok: followed
     });
     saveState();
@@ -2038,7 +2212,7 @@ function commitTrade(followed) {
   setPassportSub("logs");
 }
 
-/* ================= SETTINGS ================= */
+/* ================= SETTINGS & PROFILE ================= */
 function toggleSection(hdr, bodyId) {
   hdr.classList.toggle("expanded");
   document.getElementById(bodyId).classList.toggle("hidden");
@@ -2049,46 +2223,132 @@ function toggleSwitch(el, label) {
   showToast(`${label} ${el.classList.contains("on") ? "enabled" : "disabled"}`);
 }
 
-function syncProfileInputs() {
-  document.getElementById("prof-first").value = state.profile.first;
-  document.getElementById("prof-last").value = state.profile.last;
-  document.getElementById("prof-email").value = state.profile.email;
+function renderAvatar() {
+  const el = document.getElementById("avatar-btn");
+  if (state.profile.avatar) {
+    el.innerHTML = `<img src="${state.profile.avatar}" alt="Profile picture" />`;
+  } else {
+    el.innerHTML = ICONS.user;
+  }
+}
+
+function pickAvatar() {
+  if (window.AndroidBridge && window.AndroidBridge.pickProfileImage) {
+    window.AndroidBridge.pickProfileImage();
+  } else {
+    document.getElementById("avatar-file-fallback").click();
+  }
+}
+
+window.onProfileImagePicked = function(dataUrl) {
+  if (!dataUrl) return;
+  state.profile.avatar = dataUrl;
+  saveState();
+  renderAvatar();
+  showToast("Profile picture updated");
+};
+
+function onFallbackFilePicked(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => window.onProfileImagePicked(reader.result);
+  reader.readAsDataURL(file);
+}
+
+function syncSubscriptionUi() {
   document.getElementById("sub-status").textContent = state.profile.subActive ? "activated" : "canceled";
   document.getElementById("sub-days").textContent = state.profile.subActive ? "14 days" : "—";
   document.getElementById("sub-btn").textContent = state.profile.subActive ? "Cancel subscription" : "Reactivate subscription";
 }
 
+function syncProfileInputs() {
+  renderAvatar();
+  document.getElementById("prof-first").value = state.profile.first;
+  document.getElementById("prof-last").value = state.profile.last;
+  document.getElementById("prof-email").value = state.profile.email;
+  syncSubscriptionUi();
+}
+
 function toggleSubscription() {
   state.profile.subActive = !state.profile.subActive;
   saveState();
-  syncProfileInputs();
+  syncSubscriptionUi();
   showToast(state.profile.subActive ? "Subscription reactivated" : "Subscription canceled");
 }
 
 function saveProfile() {
-  state.profile.first = document.getElementById("prof-first").value.trim() || "Oleksandr";
-  state.profile.last = document.getElementById("prof-last").value.trim() || "Pshenychnyi";
+  const oldPw = document.getElementById("prof-old-pw").value;
+  const newPw = document.getElementById("prof-new-pw").value;
+  const confPw = document.getElementById("prof-conf-pw").value;
+
+  if (oldPw || newPw || confPw) {
+    if (!newPw || newPw !== confPw) {
+      showToast("New passwords do not match");
+      return;
+    }
+    document.getElementById("prof-old-pw").value = "";
+    document.getElementById("prof-new-pw").value = "";
+    document.getElementById("prof-conf-pw").value = "";
+  }
+
+state.profile.first = document.getElementById("prof-first").value.trim();
+  state.profile.last = document.getElementById("prof-last").value.trim();
   const em = document.getElementById("prof-email").value.trim();
   if (em) state.profile.email = em;
+  document.getElementById("prof-email-pw").value = "";
   saveState();
   showToast("Profile changes saved");
 }
 
+function buildExportPayload() {
+  ensureTodayCounters();
+  return {
+    version: "0.1",
+    exportedAt: new Date().toISOString(),
+    themeMode: state.themeMode,
+    accent: state.accent,
+    monet: state.monet,
+    plan: state.plan,
+    todayDate: state.todayDate,
+    todayTrades: state.todayTrades,
+    todayLoss: state.todayLoss,
+    logs: state.logs,
+    mistakes: state.mistakes,
+    profile: {
+      first: state.profile.first,
+      last: state.profile.last,
+      email: state.profile.email,
+      subActive: state.profile.subActive
+    }
+  };
+}
+
 function openExportModal() {
-  const json = JSON.stringify({ plan: state.plan, logs: state.logs }, null, 2);
+  const json = JSON.stringify(buildExportPayload(), null, 2);
   openModal(
     "Export JSON",
-    "Copy your trading plan and logs backup below:",
-    `<textarea class="modal-textarea" readonly>${json}</textarea>`,
-    [{ label: "Close", cls: "btn btn-sm", fn: closeModal }]
+    "Live backup of your current trading plan, settings, logs, and daily counters:",
+    `<textarea class="modal-textarea" id="export-json-txt" readonly>${json}</textarea>`,
+    [
+      { label: "Copy JSON", cls: "btn btn-accent btn-sm", fn: () => {
+        if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) {
+          window.AndroidBridge.copyToClipboard(json);
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(json);
+        }
+        showToast("JSON copied to clipboard");
+      }},
+      { label: "Close", cls: "btn btn-sm", fn: closeModal }
+    ]
   );
 }
 
 function openImportModal() {
   openModal(
     "Import JSON",
-    "Paste exported JSON to restore your plan and logs:",
-    `<textarea class="modal-textarea" id="import-json-txt" placeholder='{"plan":{...}}'></textarea>`,
+    "Paste exported JSON to restore your plan, settings, and trade logs:",
+    `<textarea class="modal-textarea" id="import-json-txt" placeholder='{"plan":{...},"logs":[...]}'></textarea>`,
     [
       { label: "Cancel", cls: "btn btn-sm", fn: closeModal },
       { label: "Import", cls: "btn btn-accent btn-sm", fn: () => {
@@ -2096,11 +2356,25 @@ function openImportModal() {
           const parsed = JSON.parse(document.getElementById("import-json-txt").value);
           if (parsed.plan) state.plan = Object.assign(state.plan, parsed.plan);
           if (Array.isArray(parsed.logs)) state.logs = parsed.logs;
+          if (Array.isArray(parsed.mistakes)) state.mistakes = parsed.mistakes;
+          if (typeof parsed.todayDate === "string") state.todayDate = parsed.todayDate;
+          if (typeof parsed.todayTrades === "number") state.todayTrades = parsed.todayTrades;
+          if (typeof parsed.todayLoss === "number") state.todayLoss = parsed.todayLoss;
+          if (parsed.themeMode) state.themeMode = parsed.themeMode;
+          if (parsed.accent) state.accent = parsed.accent;
+          if (typeof parsed.monet === "boolean") state.monet = parsed.monet;
+          if (parsed.profile) {
+            state.profile = Object.assign(state.profile, parsed.profile);
+          }
           saveState();
+          applyTheme();
+          document.getElementById("sw-monet").classList.toggle("on", state.monet);
+          applyAccent(state.accent.r, state.accent.g, state.accent.b);
           syncPlanInputs();
+          syncProfileInputs();
           renderPassport();
           closeModal();
-          showToast("Data imported");
+          showToast("Data imported successfully");
         } catch (e) {
           showToast("Invalid JSON format");
         }
@@ -2118,8 +2392,9 @@ function confirmDeleteAccount() {
       { label: "Cancel", cls: "btn btn-sm", fn: closeModal },
       { label: "Delete", cls: "btn btn-sm", fn: () => {
         closeModal();
-        localStorage.removeItem("ait_state_v1");
+        localStorage.removeItem("ait_state_v2");
         state = structuredClone(DEFAULT_STATE);
+        document.getElementById("sw-monet").classList.remove("on");
         applyTheme();
         applyAccent(state.accent.r, state.accent.g, state.accent.b);
         showRootView();
@@ -2159,6 +2434,7 @@ function showToast(msg) {
 }
 
 /* ================= INIT ================= */
+ensureTodayCounters();
 document.getElementById("ico-plan").innerHTML = ICONS.plan;
 document.getElementById("ico-passport").innerHTML = ICONS.passport;
 document.getElementById("ico-check").innerHTML = ICONS.check;
